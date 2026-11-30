@@ -3,6 +3,7 @@
 #include "ParentState.h"
 #include "MessageHandler.h"
 #include "DisplayManager.h"
+#include "AlarmManager.h"
 #include <RTCZero.h>
 
 MKRIoTCarrier carrier;
@@ -11,6 +12,7 @@ RTCZero rtc;
 ParentState state;
 MessageHandler messages(state);
 DisplayManager display(carrier);
+AlarmManager alarms(carrier);
 
 bool timeReady = false;
 bool clockAttempted = false;
@@ -29,12 +31,21 @@ void serviceLocalTasks() {
     touchChangedAt = now;
   }
   if (now - touchChangedAt >= 35UL) touch0Held = rawTouch0;
+  uint8_t touches = current ? 1 : 0;
+  if (carrier.Buttons.getTouch(TOUCH1)) touches |= (1 << 1);
+  if (carrier.Buttons.getTouch(TOUCH2)) touches |= (1 << 2);
+  if (carrier.Buttons.getTouch(TOUCH3)) touches |= (1 << 3);
+  if (carrier.Buttons.getTouch(TOUCH4)) touches |= (1 << 4);
+  alarms.updateInputs(touches);
 }
 
 void handleMessage(const char* topic, const char* payload, size_t size) {
   const MessageHandler::Result result = messages.handle(topic, payload, size,
       static_cast<uint32_t>(millis()));
-  if (result == MessageHandler::Result::Updated) Serial.println("[DATA] State updated");
+  if (result == MessageHandler::Result::Updated) {
+    alarms.setChildStatus(state.childStatus);
+    Serial.println("[DATA] State updated");
+  }
   else if (result == MessageHandler::Result::Invalid) Serial.println("[DATA] Invalid message ignored");
 }
 
@@ -70,6 +81,7 @@ void setup() {
   }
   rtc.begin();
   display.begin();
+  alarms.begin();
   network.begin(serviceLocalTasks, handleMessage, handleConnectionChange);
   display.update(state, false, false, false, 0);
 }
@@ -77,7 +89,8 @@ void setup() {
 void loop() {
   serviceLocalTasks();
   network.update();
+  alarms.updateOutputs();
   syncClock();
   display.update(state, network.isConnected(), touch0Held, timeReady,
-      timeReady ? static_cast<uint32_t>(rtc.getEpoch()) : 0);
+      timeReady ? static_cast<uint32_t>(rtc.getEpoch()) : 0, alarms.isMuted());
 }

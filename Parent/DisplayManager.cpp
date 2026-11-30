@@ -78,7 +78,8 @@ void DisplayManager::drawTelemetry(const ParentState& state, bool stale,
   centered("RELEASE TO RETURN", 205, 1, SECONDARY);
 }
 
-void DisplayManager::draw(const ParentState& state, View view, bool stale, bool clockReady, uint32_t epoch) {
+void DisplayManager::draw(const ParentState& state, View view, bool stale, bool clockReady,
+                          uint32_t epoch, bool offlineMuted) {
   carrier.display.fillScreen(ST77XX_BLACK);
   if (view == View::Connecting || view == View::Lost) {
     centered("PARENT UNIT", 28, 1, SECONDARY);
@@ -93,15 +94,23 @@ void DisplayManager::draw(const ParentState& state, View view, bool stale, bool 
     return;
   }
   if (view == View::Offline) {
-    centered("CHILD", 70, 3, ST77XX_RED);
-    centered("OFFLINE", 106, 3, ST77XX_RED);
+    centered("CHILD", 40, 3, ST77XX_RED);
+    centered("OFFLINE", 75, 3, ST77XX_RED);
     char text[40] = "Last seen: unknown";
     if (state.lastSeen) {
       char time[6];
       TimeUtils::formatUtcTime(state.lastSeen, time, sizeof(time));
       snprintf(text, sizeof(text), "Last seen: %s UTC", time);
     }
-    centered(text, 153, 1, SECONDARY);
+    centered(text, 116, 1, SECONDARY);
+    if (offlineMuted) {
+      centered("LIGHT ALARM", 147, 2, SECONDARY);
+      centered("MUTED", 180, 3, ST77XX_GREEN);
+    } else {
+      centered("TURN LEDS OFF", 145, 2);
+      centered("1 > 2 > 3", 176, 3);
+      centered("TOUCH IN ORDER", 211, 1, SECONDARY);
+    }
     return;
   }
   if (view == View::Telemetry) {
@@ -130,7 +139,8 @@ void DisplayManager::draw(const ParentState& state, View view, bool stale, bool 
   centered("HOLD 0: MEASUREMENTS", 205, 1, SECONDARY);
 }
 
-void DisplayManager::update(const ParentState& state, bool connected, bool touch0Held, bool clockReady, uint32_t epoch) {
+void DisplayManager::update(const ParentState& state, bool connected, bool touch0Held,
+                            bool clockReady, uint32_t epoch, bool offlineMuted) {
   if (connected) everConnected = true;
   const View view = !connected ? (everConnected ? View::Lost : View::Connecting)
     : state.childStatus == ChildStatus::Offline ? View::Offline
@@ -147,11 +157,11 @@ void DisplayManager::update(const ParentState& state, bool connected, bool touch
     : view == View::Duration ? state.eventId != lastEventId || state.activity != lastActivity ||
       state.startedAt != lastStartedAt || state.activityMayBeStale != lastActivityStale ||
       usableClock != lastUsableClock
-    : view == View::Offline ? state.lastSeen != lastSeen : false;
+    : view == View::Offline ? state.lastSeen != lastSeen || offlineMuted != lastOfflineMuted : false;
   const bool redraw = !drawn || view != lastView || changedContent ||
     (view == View::Telemetry && stale != lastStale) || clockReady != lastClockReady;
   if (redraw || (view == View::Telemetry && second != lastSecond)) {
-    draw(state, view, stale, clockReady, epoch);
+    draw(state, view, stale, clockReady, epoch, offlineMuted);
   } else if (view == View::Duration && second != lastSecond) {
     drawDuration(state, clockReady, epoch);
   }
@@ -167,4 +177,5 @@ void DisplayManager::update(const ParentState& state, bool connected, bool touch
   lastActivityStale = state.activityMayBeStale;
   lastUsableClock = usableClock;
   lastSeen = state.lastSeen;
+  lastOfflineMuted = offlineMuted;
 }
