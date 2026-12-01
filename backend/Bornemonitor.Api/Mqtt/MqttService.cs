@@ -245,8 +245,18 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
             .WithRetainFlag() // the parent unit gets the status right after it restarts
             .Build();
 
-        await client.PublishAsync(message, stoppingToken);
-        logger.LogInformation("Published child status {State}, last seen {LastSeen}", change.State, change.LastSeen);
+        try
+        {
+            await client.PublishAsync(message, stoppingToken);
+            logger.LogInformation("Published child status {State}, last seen {LastSeen}", change.State, change.LastSeen);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The connection can drop between IsConnected and PublishAsync. Do not stop the app, try again on the next tick.
+            statusTracker.PublishFailed();
+            logger.LogError(ex, "Failed to publish child status {State}, will retry", change.State);
+            return;
+        }
 
         try
         {

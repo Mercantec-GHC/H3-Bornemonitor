@@ -56,4 +56,13 @@ public class ChildStatusTracker(TimeSpan timeout, DateTime startedAt)
             return null;
         }
     }
+
+    // The change from Check was not published: forget it, so the next Check returns it again
+    public void PublishFailed()
+    {
+        lock (gate)
+        {
+            publishedState = null;
+        }
+    }
 }

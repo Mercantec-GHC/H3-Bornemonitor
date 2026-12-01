@@ -108,4 +108,14 @@ public class ChildStatusTrackerTests
 
         Assert.Null(tracker.Check(Start.AddSeconds(15)));
     }
+
+    [Fact]
+    public void PublishFailed_SameChangeIsReturnedAgain()
+    {
+        ChildStatusTracker tracker = NewTracker();
+        tracker.Check(Start.AddSeconds(60));
+        tracker.PublishFailed();
+
+        Assert.Equal(new StatusChange("offline", null), tracker.Check(Start.AddSeconds(65)));
+    }
 }
