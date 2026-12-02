@@ -38,11 +38,18 @@
    - Displayet viser den tilsvarende besked:
 
      ```text
-     sleep start
-     walk start
-     feeding done
+     Sleep started
+     Walk started
+     Feeding done
      Diaper changed
      ```
+
+     med undertekst `Queued for MQTT` – hændelsen er lagt i køen og sendes, når der er forbindelse.
+
+   - Hvis hændelsen ikke kan gemmes, vises i stedet:
+     - `Time not ready` – UTC-tiden er endnu ikke synkroniseret;
+     - `Please try again` – højst én ny hændelse pr. sekund (ellers ville to hændelser få samme `event_id`);
+     - `Event not saved` – køen er fuld.
 
    - `eat` (feeding) og `diaper` er enkeltstående hændelser. Beskeden sendes én gang til topic `child/event/instant`. JSON indeholder:
      - `event_id` – et unikt ID for hændelsen: Unix-tid i sekunder for tryk på knappen (heltal, `WiFi.getTime()`);
@@ -63,8 +70,8 @@
    - Displayet viser:
 
      ```text
-     sleep stop
-     walk stop
+     Sleep stopped
+     Walk stopped
      ```
 
 8. **Registrering af tidspunkter for hændelser:**
@@ -79,6 +86,7 @@
 
    - Hvis Arduinoen midlertidigt mister Wi-Fi-forbindelsen eller forbindelsen til MQTT-brokeren, forsøger den automatisk at oprette forbindelse igen.
    - Mens forbindelsen er afbrudt, fortsætter RTC med at holde styr på tiden, så længe Arduinoen har strøm.
-   - Hændelser, som ikke kunne sendes, gemmes midlertidigt i en kø.
+   - Alle hændelser lægges i en kø (plads til 32) og sendes én ad gangen med QoS 1. En hændelse fjernes først fra køen, når den er sendt.
+   - Køen ligger i RAM: slukkes Arduinoen, mistes hændelser, der ikke er sendt endnu.
    - Når forbindelsen er genoprettet, sender Arduinoen de gemte hændelser med deres oprindelige `timestamp`.
    - Backend overvåger status (`online/offline`) ud fra den modtagne telemetri. Arduinoen sender ikke separate statusbeskeder.
