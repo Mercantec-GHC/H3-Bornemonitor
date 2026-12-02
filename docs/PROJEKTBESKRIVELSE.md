@@ -21,7 +21,7 @@ På baggrund af oplysningerne i databasen skal systemet kunne udarbejde enkel st
 
 Den tekniske løsning omfatter følgende:
 
-* Login med autentificering og autorisation ved hjælp af JWT.
+* Login med autentificering og autorisation ved hjælp af JWT (nice to have, ikke en del af MVP).
 * En database hos Neon.tech.
 * En backend, der kører i Docker.
 

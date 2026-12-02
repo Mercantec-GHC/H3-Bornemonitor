@@ -14,7 +14,7 @@
 | Genforbindelse til brokeren efter tabt forbindelse | ✅ |
 | Dagbog (#12), tabel `DiaryEntries`, `GET /api/diary` | ✅ |
 | Hjemmeside: status, målinger + graf, dagbog – https://bornemonitor.mercantec.tech | ✅ |
-| JWT (#13) | ⬜ |
+| JWT (#13) | ⬜ nice to have, ikke i MVP |
 
 Ugyldig JSON eller JSON uden et påkrævet felt bliver logget (`fail`) og ikke gemt.
 
