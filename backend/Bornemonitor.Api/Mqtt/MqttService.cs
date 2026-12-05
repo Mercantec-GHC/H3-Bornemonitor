@@ -189,12 +189,6 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
                 diaryQueue.TryDequeue(out _);
                 logger.LogInformation("Diary {Type} {Action} {EventId}: {Decision}", msg.Type, msg.Action ?? "instant", msg.EventId, decision);
             }
-            catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
-            {
-                diaryQueue.TryDequeue(out _);
-                logger.LogWarning("Diary event {EventId} already saved, skipped", msg.EventId);
-                return;
-            }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to save diary event {EventId}, will retry", msg.EventId);
