@@ -27,7 +27,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    private readonly ConcurrentQueue<Measurement> buffer = new ConcurrentQueue<Measurement>();
+    private readonly ConcurrentQueue<Measurement> measurementQueue = new ConcurrentQueue<Measurement>();
 
     private readonly ConcurrentQueue<(DiaryEventMessage Message, bool IsDuration)> diaryQueue = new ConcurrentQueue<(DiaryEventMessage Message, bool IsDuration)>();
 
@@ -148,7 +148,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
     {
         TelemetryMessage msg = JsonSerializer.Deserialize<TelemetryMessage>(payload ?? "", JsonOptions)!;
 
-        buffer.Enqueue(new Measurement
+        measurementQueue.Enqueue(new Measurement
         {
             TemperatureC = msg.TemperatureC,
             HumidityPct = msg.HumidityPct,
@@ -268,7 +268,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
     private async Task SaveBufferAsync()
     {
         List<Measurement> batch = new List<Measurement>();
-        while (buffer.TryDequeue(out Measurement? measurement))
+        while (measurementQueue.TryDequeue(out Measurement? measurement))
             batch.Add(measurement);
 
         if (batch.Count == 0)
@@ -284,7 +284,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
         catch (Exception ex)
         {
             foreach (Measurement measurement in batch)
-                buffer.Enqueue(measurement);
+                measurementQueue.Enqueue(measurement);
             logger.LogError(ex, "Failed to save {Count} measurements, will retry", batch.Count);
         }
     }
