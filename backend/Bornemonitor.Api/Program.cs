@@ -4,16 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
 builder.Services.AddDbContextFactory<AppDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("Neon")));
 builder.Services.AddHostedService<MqttService>();
 
 var app = builder.Build();
-
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
 
 string version = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
 string indexHtml = File.ReadAllText(Path.Combine(app.Environment.WebRootPath, "index.html")).Replace("__VERSION__", version);

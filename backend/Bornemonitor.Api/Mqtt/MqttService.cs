@@ -199,7 +199,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
 
     private void RestoreStatus(string? payload)
     {
-        ChildStatusMessage msg = JsonSerializer.Deserialize<ChildStatusMessage>(payload ?? "", JsonOptions)!;
+        StatusChange msg = JsonSerializer.Deserialize<StatusChange>(payload ?? "", JsonOptions)!;
         statusTracker.Restore(msg.State, msg.LastSeen);
         logger.LogInformation("Last published child status: {State}", msg.State);
     }
@@ -213,10 +213,9 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
         if (change == null)
             return;
 
-        ChildStatusMessage msg = new ChildStatusMessage { State = change.State, LastSeen = change.LastSeen };
         MqttApplicationMessage message = new MqttApplicationMessageBuilder()
             .WithTopic(StatusTopic)
-            .WithPayload(JsonSerializer.Serialize(msg, JsonOptions))
+            .WithPayload(JsonSerializer.Serialize(change, JsonOptions))
             .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
             .WithRetainFlag()
             .Build();
