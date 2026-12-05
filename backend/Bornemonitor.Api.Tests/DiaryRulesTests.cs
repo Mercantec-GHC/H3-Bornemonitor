@@ -47,11 +47,11 @@ public class DiaryRulesTests
         Assert.Equal(DiaryDecision.IgnoreDuplicate, DiaryRules.Decide(Msg("eat", null), false, Row("eat", null)));
 
     [Theory]
-    [InlineData("eat", "start", true)]      // instant type on the duration topic
-    [InlineData("sleep", null, false)]      // duration type on the instant topic
-    [InlineData("eat", "start", false)]     // instant event with an action
-    [InlineData("sleep", "pause", true)]    // unknown action
-    [InlineData("sleep", null, true)]       // duration event without action
+    [InlineData("eat", "start", true)]
+    [InlineData("sleep", null, false)]
+    [InlineData("eat", "start", false)]
+    [InlineData("sleep", "pause", true)]
+    [InlineData("sleep", null, true)]
     public void WrongTypeOrAction_IsInvalid(string type, string? action, bool isDuration) =>
         Assert.Equal(DiaryDecision.Invalid, DiaryRules.Decide(Msg(type, action), isDuration, null));
 }

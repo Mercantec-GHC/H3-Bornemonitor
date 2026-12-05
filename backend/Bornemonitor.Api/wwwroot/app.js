@@ -1,4 +1,3 @@
-// Børnemonitor website: reads the backend API and shows status, measurements and diary.
 const REFRESH_MS = 60_000;
 
 const TYPES = {
@@ -7,7 +6,6 @@ const TYPES = {
   eat: { icon: "🍼", name: "Mad" },
   diaper: { icon: "🧷", name: "Ble" },
 };
-// Values from docs/MQTT topics
 const LIGHT = { very_low: "Meget lav", low: "Lav", medium: "Middel", high: "Høj", very_high: "Meget høj" };
 
 const timeFormat = new Intl.DateTimeFormat("da-DK", { hour: "2-digit", minute: "2-digit" });
@@ -45,7 +43,7 @@ function showLatest(measurements) {
     setText("measured-at", "Ingen målinger endnu");
     return;
   }
-  const latest = measurements[0]; // newest first
+  const latest = measurements[0];
   setText("temp", latest.temperatureC.toFixed(1) + " °C");
   setText("hum", latest.humidityPct.toFixed(0) + " %");
   setText("light", LIGHT[latest.lightLevel] ?? latest.lightLevel);
@@ -53,7 +51,7 @@ function showLatest(measurements) {
 }
 
 function showChart(measurements) {
-  const points = [...measurements].reverse(); // oldest first for the chart
+  const points = [...measurements].reverse();
   const labels = points.map(m => timeFormat.format(new Date(m.timestamp)));
   const css = getComputedStyle(document.documentElement);
 

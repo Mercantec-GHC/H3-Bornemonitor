@@ -10,7 +10,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Duplicates (same event_id) are stopped by the database too, not only by the code
         modelBuilder.Entity<DiaryEntry>().HasIndex(e => e.EventId).IsUnique();
     }
 }

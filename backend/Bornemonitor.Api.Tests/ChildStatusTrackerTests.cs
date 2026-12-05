@@ -46,7 +46,7 @@ public class ChildStatusTrackerTests
     public void NoTelemetryFor60Seconds_GivesOfflineWithLastTelemetryTimestamp()
     {
         ChildStatusTracker tracker = NewTracker();
-        DateTime arduinoTime = Start.AddSeconds(-2); // the Arduino clock is a bit behind
+        DateTime arduinoTime = Start.AddSeconds(-2);
         tracker.RecordTelemetry(arduinoTime, Start);
         tracker.Check(Start);
 

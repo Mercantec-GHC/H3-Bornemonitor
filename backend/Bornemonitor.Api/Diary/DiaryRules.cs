@@ -5,20 +5,18 @@ namespace Bornemonitor.Api.Diary;
 
 public enum DiaryDecision
 {
-    Create,          // new row
-    Close,           // set EndedAt on the open row
-    IgnoreDuplicate, // already saved (QoS 1 and the Arduino queue can send again)
-    StopWithoutStart,// the start was lost, nothing to close
-    Invalid          // wrong type or action for the topic
+    Create,
+    Close,
+    IgnoreDuplicate,
+    StopWithoutStart,
+    Invalid
 }
 
-// What to do with one diary event (#12). No database here, so it can be unit tested.
 public static class DiaryRules
 {
     private static readonly string[] DurationTypes = ["sleep", "walk"];
     private static readonly string[] InstantTypes = ["eat", "diaper"];
 
-    // existing = the saved row with the same event_id, or null
     public static DiaryDecision Decide(DiaryEventMessage msg, bool isDuration, DiaryEntry? existing)
     {
         if (!isDuration)
