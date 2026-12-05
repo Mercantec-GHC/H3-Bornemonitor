@@ -92,7 +92,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
 
                 if (DateTime.UtcNow - lastSave >= SaveInterval)
                 {
-                    await SaveBufferAsync();
+                    await SaveMeasurementsAsync();
                     lastSave = DateTime.UtcNow;
                 }
             }
@@ -111,7 +111,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
         }
 
         await SaveDiaryEventsAsync();
-        await SaveBufferAsync();
+        await SaveMeasurementsAsync();
     }
 
     private async Task ConnectAndSubscribeAsync(IMqttClient client, MqttClientOptions options, CancellationToken stoppingToken)
@@ -265,7 +265,7 @@ public class MqttService(IConfiguration config, ILogger<MqttService> logger, IDb
         }
     }
 
-    private async Task SaveBufferAsync()
+    private async Task SaveMeasurementsAsync()
     {
         List<Measurement> batch = new List<Measurement>();
         while (measurementQueue.TryDequeue(out Measurement? measurement))
