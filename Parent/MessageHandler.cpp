@@ -72,11 +72,12 @@ MessageHandler::Result MessageHandler::handle(const char* topic, const char* pay
   const char* type = document["type"];
 
   if (isInstant) {
-    if (strcmp(type, "eat") && strcmp(type, "diaper")) return Result::Invalid;
+    const bool feeding = strcmp(type, "eat") == 0 || strcmp(type, "feeding") == 0;
+    if (!feeding && strcmp(type, "diaper")) return Result::Invalid;
     if (state.instantAvailable && (epoch < state.instantEpoch ||
         (epoch == state.instantEpoch && id <= state.instantId))) return Result::Ignored;
     state.instantAvailable = true;
-    state.instantType = strcmp(type, "eat") == 0 ? InstantType::Eat : InstantType::Diaper;
+    state.instantType = feeding ? InstantType::Eat : InstantType::Diaper;
     state.instantId = id;
     state.instantEpoch = epoch;
     return Result::Updated;
