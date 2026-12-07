@@ -23,15 +23,14 @@ function setText(id, text) {
   document.getElementById(id).textContent = text;
 }
 
-function showStatus(changes) {
+function showStatus(current) {
   const el = document.getElementById("status");
-  if (changes.length === 0) {
+  if (!current) {
     el.textContent = "Ukendt";
     el.className = "status";
     setText("status-since", "Ingen statusskift endnu");
     return;
   }
-  const current = changes[0];
   const online = current.state === "online";
   el.textContent = online ? "Online" : "Offline";
   el.className = "status " + (online ? "online" : "offline");

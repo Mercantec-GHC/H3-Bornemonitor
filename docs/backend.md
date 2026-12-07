@@ -33,7 +33,7 @@ Målinger gemmes samlet **hvert 15. minut** (og når appen stopper), så Neon ka
 | `/` | Hjemmesiden (`wwwroot/`: `index.html`, `app.js`, `style.css`) – opdaterer sig selv hvert minut |
 | `GET /api/measurements` | seneste 100 målinger; `?hours=1..168` = alle fra perioden |
 | `GET /api/diary` | dagbog, nyeste først; `?days=1..90` (standard 7). `durationMinutes` = `null` mens søvn/gåtur er i gang |
-| `GET /api/status` | seneste skift online/offline = nuværende status (liste med ét element) |
+| `GET /api/status` | nuværende status: seneste skift online/offline (ét objekt, `null` hvis ingen skift endnu) |
 
 Grafen bruger [Chart.js](https://www.chartjs.org/) 4.4.1 fra CDN. Ingen build – filerne serveres direkte af backenden.
 
