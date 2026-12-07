@@ -135,7 +135,7 @@ async function refresh() {
     const [status, measurements, diary] = await Promise.all([
       getJson("/api/status"),
       getJson("/api/measurements?hours=24"),
-      getJson("/api/diary?days=7"),
+      getJson("/api/diary"),
     ]);
     showStatus(status);
     showLatest(measurements);
