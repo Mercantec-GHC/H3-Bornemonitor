@@ -62,7 +62,7 @@ app.MapGet("/api/diary", async (AppDbContext db, int? days) =>
 app.MapGet("/api/status", async (AppDbContext db) =>
     await db.ChildStatusChanges
         .OrderByDescending(c => c.Timestamp)
-        .Take(20)
+        .Take(1)
         .ToListAsync());
 
 app.Run();
