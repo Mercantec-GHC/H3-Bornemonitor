@@ -16,6 +16,8 @@
 | Hjemmeside: status, målinger + graf, dagbog – https://bornemonitor.mercantec.tech | ✅ |
 | JWT (#13) | ⬜ nice to have, ikke i MVP |
 
+**Test med de rigtige enheder (07.12.2026, produktion):** børneenhed tændt → `online` efter ca. 20 sek.; `sleep`/`walk` start + stop → én række hver med varighed; `eat`/`diaper` → én række hver; børneenhed slukket → `offline` efter ca. 60 sek., og forældreenheden viser advarsel, som kan slås fra ved berøring; målinger gemt i `Measurements` (hvert 20. sek., gemmes samlet hvert 15. min.).
+
 Ugyldig JSON eller JSON uden et påkrævet felt bliver logget (`fail`) og ikke gemt.
 
 Målinger gemmes samlet **hvert 15. minut** (og når appen stopper), så Neon kan sove imellem – gratisplanen har 100 compute-timer om måneden. API'et viser derfor målinger med op til 15 min. forsinkelse.
