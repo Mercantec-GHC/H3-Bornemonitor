@@ -50,7 +50,7 @@ dotnet user-secrets set "ConnectionStrings:Neon" "Host=...;Database=...;Username
 dotnet run
 ```
 
-Unit-tests (fra mappen `backend`): `dotnet test -m:1` (`-m:1`, ellers kan to projekter bygge samtidig og fejle på `apphost`).
+Unit-tests (fra mappen `backend`): `dotnet test -m:1` (`-m:1`, ellers kan to projekter bygge samtidig og fejle på `apphost`). 23 tests med xUnit: `ChildStatusTracker` (10) og `DiaryRules` (13) – uden database og broker. Testene køres manuelt før push; der er ingen CI, og Dokploy kører dem ikke ved deploy.
 
 Neon-strengen skal være i formatet `Host=...;` – Npgsql forstår ikke `postgresql://`.
 

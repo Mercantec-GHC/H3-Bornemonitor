@@ -48,7 +48,7 @@ Topics har intet prefix (`child/...`). Man abonnerer på et topic hos brokeren, 
 |---|---|---|
 | Børneenhed | `child/telemetry`, `child/event/duration`, `child/event/instant` | – |
 | Forældreenhed | – | `child/telemetry`, `child/event/duration`, `child/event/instant`, `child/status` |
-| Backend | `child/status` (retained) | `child/telemetry`, `child/event/#` |
+| Backend | `child/status` (retained) | `child/#` – alle fire; den gemte `child/status` bruges kun ved genstart |
 | Hjemmeside | – | – (bruger backendens API) |
 
 ![MQTT publish / subscribe](mqtt-flow.svg)
