@@ -19,7 +19,7 @@ Navne i kode, topics, endpoints og databasen er på engelsk (`child`, `parent`, 
 
 - **Børneenhed** – kun publisher. Sender temperatur, fugt og lys hvert 20. sekund og hændelser (søvn, gåtur, madning, ble-skift) fra knapperne. Detaljer: [Funktioner i barnets Arduino](child-arduino.md).
 - **Forældreenhed** – kun subscriber. Viser målinger, den aktive hændelse med varighed, madning/ble-skift og `CHILD OFFLINE` med lyd og røde LED'er. Detaljer: [parent-arduino.md](parent-arduino.md).
-- **Backend (C#, Docker)** – gemmer i Neon, overvåger online/offline og publicerer `child/status`, API + JWT.
+- **Backend (C#, Docker)** – gemmer i Neon, overvåger online/offline og publicerer `child/status`, API.
 - **Hjemmeside** – målinger, grafer, dagbog.
 
 Tiden sættes af Arduinoen (RTC, synkroniseret via NTP) og sendes som `timestamp` i UTC.
@@ -48,7 +48,7 @@ Topics har intet prefix (`child/...`). Man abonnerer på et topic hos brokeren, 
 |---|---|---|
 | Børneenhed | `child/telemetry`, `child/event/duration`, `child/event/instant` | – |
 | Forældreenhed | – | `child/telemetry`, `child/event/duration`, `child/event/instant`, `child/status` |
-| Backend | `child/status` (retained) | `child/telemetry`, `child/event/#` |
+| Backend | `child/status` (retained) | `child/#` – alle fire; den gemte `child/status` bruges kun ved genstart |
 | Hjemmeside | – | – (bruger backendens API) |
 
 ![MQTT publish / subscribe](mqtt-flow.svg)
@@ -71,6 +71,6 @@ Se [MQTT topics](MQTT%20topics) (Tetiana). Vigtigt for backend:
 - Advarsel ved høj temperatur/fugt (på forældreenheden).
 - Alarm ved mistet forbindelse.
 - Tilstande i dagbogen.
-- JWT-login.
+- Hjemmeside: status online/offline, målinger med graf og dagbog.
 
-**Nice to have:** grænser fra hjemmesiden (`child/settings`, retained), PDF-statistik, billeder, flere forældreenheder, påmindelser, synkronisering af aktiv hændelse til forældreenheden efter genstart.
+**Nice to have:** JWT-login (#13), grænser fra hjemmesiden (`child/settings`, retained), PDF-statistik, billeder, flere forældreenheder, påmindelser, synkronisering af aktiv hændelse til forældreenheden efter genstart.

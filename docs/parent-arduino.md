@@ -53,7 +53,7 @@ Forældre-Arduinoen sammenligner selv `temperature_c` og `humidity_pct` fra hver
 
 - Ved overskridelse vises en advarsel (`TEMP HIGH` / `HUMIDITY HIGH` med værdien) og der gives et kort lydsignal – kun én gang, når grænsen overskrides, ikke ved hver måling.
 - Når værdien er normal igen, forsvinder advarslen.
-- Grænseværdierne (fx 24 °C og 60 %) fastlægges i koden. At sætte dem fra hjemmesiden er *nice to have* (se `STRUKTUR.md`).
+- Grænseværdierne fastlægges i koden: `Parent/Config.h` (`TEMPERATURE_HIGH_C` = 26 °C, `HUMIDITY_HIGH_PCT` = 45 %). At sætte dem fra hjemmesiden er *nice to have* (se `STRUKTUR.md`).
 
 ## 4. Enkeltstående hændelser
 

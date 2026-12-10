@@ -4,6 +4,13 @@
 enum class ChildStatus { Unknown, Online, Offline };
 enum class Activity { None, Sleep, Walk };
 enum class InstantType { Eat, Diaper };
+enum class EnvironmentWarning { None, HighTemperature, HighHumidity, Both, LowTemperature, LowHumidity };
+
+struct InstantNotification {
+  InstantType type = InstantType::Eat;
+  uint32_t eventId = 0;
+  uint32_t epoch = 0;
+};
 
 struct TelemetryData {
   bool available = false;

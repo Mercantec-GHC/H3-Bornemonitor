@@ -8,16 +8,34 @@
 |---|---|
 | Forbindelse til MQTT-broker (#6) | ✅ |
 | `child/telemetry` gemmes i Neon, tabel `Measurements` (#7) | ✅ |
-| `GET /api/measurements` – seneste 100 målinger, nyeste først (#8) | ✅ |
+| `GET /api/measurements` – seneste 100 målinger, nyeste først (#8); `?hours=24` til grafen | ✅ |
 | Docker + deploy på deploy.mags.dk (#9) | ✅ kører på https://bornemonitor.mercantec.tech – release [v0.1.0](https://github.com/Mercantec-GHC/H3-Bornemonitor/releases/tag/v0.1.0) |
 | `child/status` online/offline (#11), tabel `ChildStatusChanges` | ✅ |
-| Dagbog, JWT (#12–#13) | ⬜ |
+| Genforbindelse til brokeren efter tabt forbindelse | ✅ |
+| Dagbog (#12), tabel `DiaryEntries`, `GET /api/diary` | ✅ |
+| Hjemmeside: status, målinger + graf, dagbog – https://bornemonitor.mercantec.tech | ✅ |
+| JWT (#13) | ⬜ nice to have, ikke i MVP |
+
+**Test med de rigtige enheder (07.12.2026, produktion):** børneenhed tændt → `online` efter ca. 20 sek.; `sleep`/`walk` start + stop → én række hver med varighed; `eat`/`diaper` → én række hver; børneenhed slukket → `offline` efter ca. 60 sek., og forældreenheden viser advarsel, som kan slås fra ved berøring; målinger gemt i `Measurements` (hvert 20. sek., gemmes samlet hvert 15. min.).
 
 Ugyldig JSON eller JSON uden et påkrævet felt bliver logget (`fail`) og ikke gemt.
 
 Målinger gemmes samlet **hvert 15. minut** (og når appen stopper), så Neon kan sove imellem – gratisplanen har 100 compute-timer om måneden. API'et viser derfor målinger med op til 15 min. forsinkelse.
 
 **`child/status` (#11):** ingen telemetri i 60 sek. → backend publicerer `offline` med `last_seen`; telemetri igen → `online`. Kun ved skift, *retained*, QoS 1. Hvert skift gemmes i tabellen `ChildStatusChanges`. Efter genstart læser backenden den retained status fra brokeren og gentager den ikke. Logikken ligger i `ChildStatusTracker` og er dækket af unit-tests.
+
+**Dagbog (#12):** `child/event/duration` (`sleep`/`walk`): `start` opretter en åben række, `stop` med samme `event_id` lukker den. `child/event/instant` (`eat`/`diaper`): én række. Tid = `timestamp` fra Arduinoen. Dubletter (samme `event_id`) ignoreres – i koden og med et unikt indeks i databasen. `stop` uden `start` og forkert type/action logges og gemmes ikke. Backend abonnerer med QoS 1, så hændelser ikke tabes mellem broker og backend. Hændelser gemmes inden for 5 sek. Reglerne ligger i `DiaryRules` og er dækket af unit-tests.
+
+## API og hjemmeside
+
+| Adresse | Hvad |
+|---|---|
+| `/` | Hjemmesiden (`wwwroot/`: `index.html`, `app.js`, `style.css`) – opdaterer sig selv hvert minut |
+| `GET /api/measurements` | seneste 100 målinger; `?hours=1..168` = alle fra perioden |
+| `GET /api/diary` | dagbog, nyeste først; `?days=1..90` (standard 7). `durationMinutes` = `null` mens søvn/gåtur er i gang |
+| `GET /api/status` | nuværende status: seneste skift online/offline (ét objekt, `null` hvis ingen skift endnu) |
+
+Grafen bruger [Chart.js](https://www.chartjs.org/) 4.4.1 fra CDN. Ingen build – filerne serveres direkte af backenden.
 
 ## Kør lokalt
 
@@ -32,7 +50,7 @@ dotnet user-secrets set "ConnectionStrings:Neon" "Host=...;Database=...;Username
 dotnet run
 ```
 
-Unit-tests (fra mappen `backend`): `dotnet test -m:1` (`-m:1`, ellers kan to projekter bygge samtidig og fejle på `apphost`).
+Unit-tests (fra mappen `backend`): `dotnet test -m:1` (`-m:1`, ellers kan to projekter bygge samtidig og fejle på `apphost`). 23 tests med xUnit: `ChildStatusTracker` (10) og `DiaryRules` (13) – uden database og broker. Testene køres manuelt før push; der er ingen CI, og Dokploy kører dem ikke ved deploy.
 
 Neon-strengen skal være i formatet `Host=...;` – Npgsql forstår ikke `postgresql://`.
 

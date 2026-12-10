@@ -2,18 +2,14 @@ namespace Bornemonitor.Api.Mqtt;
 
 public record StatusChange(string State, DateTime? LastSeen);
 
-// Decides if the child Arduino is online or offline from its telemetry (#11).
-// No MQTT or database here, so it can be unit tested with fake times.
 public class ChildStatusTracker(TimeSpan timeout, DateTime startedAt)
 {
-    // MQTT adds telemetry and the timer checks at the same time
     private readonly Lock gate = new Lock();
 
-    private DateTime? lastReceivedAt; // server clock, used for the timeout
-    private DateTime? lastSeen;       // Arduino timestamp, sent to the parent unit
-    private string? publishedState;   // "online", "offline" or null (not known yet)
+    private DateTime? lastReceivedAt;
+    private DateTime? lastSeen;
+    private string? publishedState;
 
-    // After a restart: the last published status (retained message) and the last known telemetry time
     public void Restore(string? state, DateTime? lastSeenBefore)
     {
         lock (gate)
@@ -32,7 +28,6 @@ public class ChildStatusTracker(TimeSpan timeout, DateTime startedAt)
         }
     }
 
-    // Returns a change to publish, or null if nothing changed
     public StatusChange? Check(DateTime now)
     {
         lock (gate)
@@ -54,6 +49,14 @@ public class ChildStatusTracker(TimeSpan timeout, DateTime startedAt)
             }
 
             return null;
+        }
+    }
+
+    public void PublishFailed()
+    {
+        lock (gate)
+        {
+            publishedState = null;
         }
     }
 }
