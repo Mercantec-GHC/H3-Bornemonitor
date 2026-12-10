@@ -47,13 +47,14 @@ Når **TOUCH0 holdes nede**, viser displayet de senest modtagne værdier:
 
 Når TOUCH0 slippes, vender displayet tilbage til den aktuelle hovedvisning. Telemetrien opdateres, hver gang der modtages en ny besked fra `child/telemetry` (normalt hvert 20. sekund).
 
-### Advarsel ved høj temperatur eller luftfugtighed
+### Advarsel ved for høj eller for lav temperatur eller luftfugtighed
 
 Forældre-Arduinoen sammenligner selv `temperature_c` og `humidity_pct` fra hver `child/telemetry`-besked med grænseværdier i koden. Der er intet ekstra topic, og backend sender ingen advarsel.
 
-- Ved overskridelse vises en advarsel (`TEMP HIGH` / `HUMIDITY HIGH` med værdien) og der gives et kort lydsignal – kun én gang, når grænsen overskrides, ikke ved hver måling.
-- Når værdien er normal igen, forsvinder advarslen.
-- Grænseværdierne fastlægges i koden: `Parent/Config.h` (`TEMPERATURE_HIGH_C` = 26 °C, `HUMIDITY_HIGH_PCT` = 45 %). At sætte dem fra hjemmesiden er *nice to have* (se `STRUKTUR.md`).
+- Ved overskridelse lyser LED'erne **gult**, displayet viser `WARNING` med `HIGH TEMP` / `LOW TEMP` / `HIGH HUMIDITY` / `LOW HUMIDITY`, og der gives et kort lydsignal – kun én gang, når grænsen overskrides, ikke ved hver måling.
+- Advarslen slås fra ved at dække sensoren i 1 sek. eller holde TOUCH4 (`1s OR HOLD TOUCH4`). Startskærmen viser advarslen med gult, indtil værdien er normal igen.
+- Grænseværdierne fastlægges i koden: `Parent/Config.h` – temperatur 17–28 °C (`TEMPERATURE_LOW_C`, `TEMPERATURE_HIGH_C`), luftfugtighed 20–60 % (`HUMIDITY_LOW_PCT`, `HUMIDITY_HIGH_PCT`). At sætte dem fra hjemmesiden er *nice to have* (se `STRUKTUR.md`).
+- Unit-tests for TOUCH4-knappen (`DismissButton`): `Touch4Tests.ino` (13 tests, køres på boardet via Serial).
 
 ## 4. Enkeltstående hændelser
 
