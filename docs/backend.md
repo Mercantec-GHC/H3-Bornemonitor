@@ -9,12 +9,13 @@
 | Forbindelse til MQTT-broker (#6) | ✅ |
 | `child/telemetry` gemmes i Neon, tabel `Measurements` (#7) | ✅ |
 | `GET /api/measurements` – seneste 100 målinger, nyeste først (#8); `?hours=24` til grafen | ✅ |
-| Docker + deploy på deploy.mags.dk (#9) | ✅ kører på https://bornemonitor.mercantec.tech – release [v0.1.0](https://github.com/Mercantec-GHC/H3-Bornemonitor/releases/tag/v0.1.0) |
+| Docker + deploy på deploy.mags.dk (#9) | ✅ kører på https://bornemonitor.mercantec.tech – første release [v0.1.0](https://github.com/Mercantec-GHC/H3-Bornemonitor/releases/tag/v0.1.0), seneste [v0.3.0](https://github.com/Mercantec-GHC/H3-Bornemonitor/releases/tag/v0.3.0) |
 | `child/status` online/offline (#11), tabel `ChildStatusChanges` | ✅ |
 | Genforbindelse til brokeren efter tabt forbindelse | ✅ |
 | Dagbog (#12), tabel `DiaryEntries`, `GET /api/diary` | ✅ |
 | Hjemmeside: status, målinger + graf, dagbog – https://bornemonitor.mercantec.tech | ✅ |
 | JWT (#13) | ⬜ nice to have, ikke i MVP |
+| Grænseværdier fra hjemmesiden (#14) | ⬜ nice to have, ikke i MVP |
 
 **Test med de rigtige enheder (07.12.2026, produktion):** børneenhed tændt → `online` efter ca. 20 sek.; `sleep`/`walk` start + stop → én række hver med varighed; `eat`/`diaper` → én række hver; børneenhed slukket → `offline` efter ca. 60 sek., og forældreenheden viser advarsel, som kan slås fra ved berøring; målinger gemt i `Measurements` (hvert 20. sek., gemmes samlet hvert 15. min.).
 

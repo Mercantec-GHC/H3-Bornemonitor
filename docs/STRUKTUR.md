@@ -13,7 +13,7 @@ Navne i kode, topics, endpoints og databasen er på engelsk (`child`, `parent`, 
 | 3 | Hvor trykker man på hændelser (søvn, gåtur …)? | ✅ På børneenheden ([Tetiana](child-arduino.md)) |
 | 4 | Hvad gør forældreenheden? | ✅ Kun subscriber: viser målinger, hændelser og offline-alarm ([Tetiana](parent-arduino.md)) |
 | 5 | Hvem viser advarsel ved høj temperatur/fugt? | ✅ Forældreenheden: sammenligner `child/telemetry` med grænser i koden. Intet ekstra topic |
-| 6 | MVP og nice to have? | ❓ Åben – forslag nedenfor |
+| 6 | MVP og nice to have? | ✅ MVP færdig (v0.3.0) – se nedenfor |
 
 ## Enhederne
 
@@ -66,6 +66,8 @@ Se [MQTT topics](MQTT%20topics) (Tetiana). Vigtigt for backend:
 - `event_id` = Unix-tid (sekunder) for tryk på knappen → heltal, `bigint` i databasen. Det samme ved `start` og `stop` for `sleep`/`walk`. Dubletter (QoS 1, kø) genkendes på `event_id`.
 
 ## MVP – 4. december
+
+Alle punkter er lavet og kører i produktion (release v0.3.0, 10.12.2026). Nice to have er ikke lavet.
 
 - Målinger → backend → database.
 - Advarsel ved høj temperatur/fugt (på forældreenheden).
